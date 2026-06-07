@@ -1,4 +1,5 @@
-export type { Seller } from "./seller";
+export type { Seller, SellerPlan } from "./seller";
+export type { Campaign, CampaignStatus, CampaignGoal, CampaignPlacement } from "./campaign";
 
 export interface ProductColor {
   name: string;

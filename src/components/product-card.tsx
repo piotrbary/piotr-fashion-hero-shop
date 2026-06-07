@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils";
 import type { Product } from "@/types";
 import { WishlistButton } from "./wishlist-button";
 import { useQuickView } from "./quick-view-provider";
-import { getSellerById } from "@/data/sellers";
+import { getSellerById, isVerifiedSeller } from "@/data/sellers";
+import { getPromotedProductIds } from "@/data/campaigns";
+
+const promotedIds = getPromotedProductIds();
 
 interface ProductCardProps {
   product: Product;
@@ -26,6 +29,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
   const firstColor = product.colors[0];
   const { openQuickView } = useQuickView();
   const seller = getSellerById(product.sellerId);
+  const isSponsored = promotedIds.has(product.id);
+  const verified = seller ? isVerifiedSeller(seller) : false;
   const badgeLabel = product.badge === "new"
     ? "NEW"
     : product.badge === "new-color"
@@ -51,6 +56,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
             {badgeLabel && (
               <span className="absolute top-3 left-3 text-[10px] font-medium uppercase tracking-wider bg-white/90 px-2 py-1 z-10">
                 {badgeLabel}
+              </span>
+            )}
+            {isSponsored && (
+              <span className="absolute bottom-3 left-3 text-[9px] font-medium bg-amber-400/90 text-white px-2 py-0.5 rounded z-10 uppercase tracking-wider">
+                Sponsorowany
               </span>
             )}
             {showImage ? (
@@ -112,14 +122,14 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </h3>
           <p className="text-[12px] text-warm-gray mb-0.5">{firstColor?.name}</p>
           {seller && (
-            <p className="text-[11px] text-warm-gray/70 mb-1">
-              Sold by{" "}
+            <p className="text-[11px] text-warm-gray/70 mb-1 flex items-center gap-1 flex-wrap">
+              <span>Sold by </span>
               <span className="text-charcoal/60 hover:text-charcoal transition-colors">
                 {seller.name}
               </span>
-              {seller.rating >= 4.5 && (
-                <span className="inline-block ml-1 text-[9px] bg-charcoal/10 text-charcoal/70 px-1 py-0.5 rounded uppercase tracking-wide">
-                  Pro
+              {verified && (
+                <span title="Zweryfikowany Sprzedawca" className="inline-flex items-center gap-0.5 text-[9px] bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded-full font-medium">
+                  ✓ Verified
                 </span>
               )}
             </p>
